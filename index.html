@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ridge Relay</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#172523;color:#fff6df;font:16px system-ui,sans-serif}
+main{position:relative;height:100dvh;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+header{position:absolute;inset:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:clamp(14px,3vw,36px);pointer-events:none}
+.brand{font-weight:800;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 10px #142521}
+.stats{text-align:right;font-variant-numeric:tabular-nums;line-height:1.55;background:#172525db;border:1px solid #b7c1a54d;border-radius:8px;padding:6px 12px}
+#cue{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;color:#101c1c;background:#ffcb75;padding:10px 20px;border-radius:8px;font-weight:800;white-space:nowrap}
+#cue[hidden],section[hidden]{display:none}
+section{position:absolute;inset:0;display:grid;place-items:center;background:#101a1bcc;padding:20px}
+article{max-width:520px;padding:clamp(20px,5vw,48px);background:#172525;border:1px solid #6c8175;border-radius:14px}
+h1{font-size:clamp(42px,9vw,80px);line-height:.95;margin:0 0 22px;letter-spacing:-.07em}
+p{line-height:1.55;color:#e2e9d7}
+button{font:inherit;font-weight:800;background:#ffcb75;color:#142320;border:0;border-radius:6px;padding:12px 22px;cursor:pointer}
+button:focus-visible{outline:3px solid white;outline-offset:5px}
+footer{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:13px;pointer-events:none;text-shadow:0 1px 4px #000}
+canvas{background:#45635c url("assets/valley.png") center/cover no-repeat}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,#041e213b 100%);z-index:0}
+header,footer,section,#cue{z-index:1}
+header{padding:22px 26px}
+.brand{font:700 17px Georgia,serif;color:#fff7dc;letter-spacing:.2em;display:flex;align-items:center;gap:12px}
+.brand:before{content:"";width:18px;height:18px;transform:rotate(45deg);border:2px solid #ffdb82;background:#ffc253;box-shadow:inset 0 0 0 5px #16362f,0 1px 5px #17362e}
+.stats{background:linear-gradient(90deg,#0c252bd9,#0c252bf2);border:1px solid #e1bd7477;color:#ffe6ac;font-size:14px;box-shadow:0 4px 18px #10262033}
+.stats b{font:700 24px Georgia,serif;color:white}
+section{background:linear-gradient(#061c26ad,transparent 51%,#041719a6);display:flex;justify-content:center;align-items:flex-start;text-align:center}
+article{display:contents}
+h1{position:absolute;top:12%;margin:0;text-transform:uppercase;font:900 clamp(40px,7.8vw,110px)/1 Georgia,serif;letter-spacing:-.05em;color:#ffedb3;text-shadow:0 3px 0 #936024,0 6px 0 #342414,0 8px 20px #142119}
+#message{position:absolute;top:30%;max-width:570px;margin:0 16px;font-weight:650;text-shadow:0 2px 5px black;color:white}
+#start{position:absolute;bottom:11%;min-width:212px;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(#ffe1a0,#ecad4d);border:2px solid #ffeba7;box-shadow:0 4px #97501d,0 8px 28px #07140fd1;padding:15px 28px;border-radius:5px;color:#2f2214}
+#start:hover{filter:brightness(1.09);transform:translateY(-1px)}
+footer{z-index:2;bottom:0;padding:26px 12px 14px;background:linear-gradient(transparent,#092020aa);font-weight:600;line-height:1.6}
+main:has(section:not([hidden])) header{display:none}
+#cue{background:#10312aee;border:2px solid #ffd482;color:#ffdf95;font-size:21px;box-shadow:0 5px 20px #041c1bcc}
+@media(max-width:620px){header{padding:15px}.brand{font-size:12px}.stats{font-size:12px}footer{font-size:11px}h1{top:15%;font-size:12vw}#message{top:26%;font-size:14px}}
+@media(max-height:520px){#start{bottom:15%;padding:8px 15px}h1{font-size:10vh}footer{padding-bottom:5px}#message{font-size:13px}}
+.tally{display:flex;align-items:center;gap:10px;background:#09242ae8;padding:9px 14px;border:1px solid #e1bd7477;border-radius:8px;color:#ffe497;font-weight:750;font-variant-numeric:tabular-nums}
+.tally i{width:21px;height:21px;border:2px solid #ffec91;background:linear-gradient(125deg,#fff491,#f59b13);border-radius:50%;box-shadow:inset 0 0 0 3px #bd6906,0 0 10px #ffba2b66}
+.tally strong{color:white;font:700 23px Georgia,serif;border-left:1px solid #ffffff55;padding-left:12px}
+.tally.collect i{animation:spark .23s ease-out}
+@keyframes spark{from{transform:scale(1.55);box-shadow:0 0 23px #ffcd53}}
+@media(max-width:430px){.tally{gap:5px;padding:7px;font-size:12px}.tally strong{font-size:15px;padding-left:6px}.stats{padding:4px 7px;font-size:11px}.stats b{font-size:17px}}
+#powers{position:absolute;top:105px;left:16px;display:flex;gap:6px;z-index:1;pointer-events:none}
+#powers span{position:relative;background:#09242aef;padding:7px 10px;font-size:13px;font-weight:750;border-radius:4px}
+#powers span:after{position:absolute;content:"";bottom:0;left:0;right:0;height:3px;background:currentColor;transform-origin:left;transform:scaleX(var(--left))}
+@media(max-width:620px){#powers{top:84px}#powers span{font-size:11px;padding:5px}}
+</style>
+<link rel="stylesheet" href="shop.css">
+<main>
+<canvas aria-label="Perspective view of the ridge course"></canvas>
+<header><div class="tally"><i></i><span id="coins">0</span><strong id="points">0</strong>pts</div><div class="stats" id="stats"></div></header>
+<div id="powers"></div>
+<div id="cue" hidden></div>
+<footer>A / D Steer · ← → Lane / Turn · ↑ Jump · ↓ Slide · Esc Pause</footer>
+<section id="overlay"><article><h1 id="title">Ridge Relay</h1><p id="message">Outrun the ember beast. Each coin earns 25 points.<br>Jump low beams, slide under bars and turn at the arrows.</p><div id="account"></div>
+<div id="menuActions">
+<button id="nameLabel" aria-haspopup="dialog">Profiles ▾ <strong id="profileName"></strong></button>
+<button id="start">Start run</button><nav><button id="openGoals">Goals</button><button id="openShop">Shop</button><button id="openBoard">Leaderboard</button></nav></div></article></section>
+<output id="rewardToast" hidden></output>
+<div id="saveNotice" hidden>Browser storage unavailable. Progress is temporary.</div>
+</main>
+<dialog id="profiles" aria-labelledby="profilesTitle">
+  <div class="shopTop"><h2 id="profilesTitle">Players</h2><button id="closeProfiles">Back</button></div>
+  <p>Separate saves on this browser. One shared leaderboard.</p>
+  <div id="players"></div>
+  <form id="profileForm">
+    <label for="playerName">New player</label>
+    <input id="playerName" required maxlength="20" placeholder="Enter a name" autocomplete="off">
+    <button id="savePlayer">Create</button>
+  </form>
+  <p id="profileError" role="alert"></p>
+</dialog>
+<dialog id="leaderboard" aria-labelledby="boardTitle">
+  <div class="shopTop"><h2 id="boardTitle">Leaderboard</h2><button id="closeBoard">Back</button></div>
+  <p>Top 10 runs across all players on this browser</p>
+  <table><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Distance</th><th>Coins</th></tr></thead>
+  <tbody id="runRows"></tbody></table>
+  <p id="emptyBoard">Finish a run to set your first score.</p>
+  <p id="boardNotice" hidden>Storage unavailable. This leaderboard lasts for this session.</p>
+</dialog>
+<dialog id="goals" aria-labelledby="goalsTitle">
+  <div class="shopTop"><h2 id="goalsTitle">Goals</h2><span id="goalBalance"></span><button id="closeGoals">Back</button></div>
+  <p>Rewards go straight to your wallet.</p>
+  <h3>Daily challenges</h3><small>Resets at local midnight</small>
+  <div id="today"></div>
+  <h3>Achievements</h3><div id="milestones"></div>
+  <button id="spend">Visit shop</button>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+  <div class="shopTop"><h2 id="shopTitle">Shop</h2><span id="shopBalance"></span><button id="closeShop">Back</button></div>
+  <h3>Runners</h3><div id="characters"></div>
+  <h3>Power-up duration</h3><div id="upgrades"></div>
+  <output id="shopStatus"></output>
+</dialog>
+<script src="assets/three.js"></script>
+<script src="assets/stone.js"></script>
+<script src="runner.js"></script>
+<script src="sound.js"></script>
+<script src="chase.js"></script>
+<script src="world.js"></script>
+<script src="fallback.js"></script>
+<script>
+'use strict';
+const canvas = document.querySelector('canvas');
+
+const overlay = document.querySelector('#overlay');
+const title = document.querySelector('#title');
+const message = document.querySelector('#message');
+
+const start = document.querySelector('#start');
+const stats = document.querySelector('#stats');
+const cue = document.querySelector('#cue');
+
+const vertices = [[0,0],[24,0],[24,-28],[50,-28],[50,-54],[78,-54],
+  [78,-28],[105,-28],[105,0],[132,0],[132,-28],[158,-28],
+  [158,-54],[184,-54],[184,-26],[213,-26],[213,36],[0,36]];
+const course = vertices.map(([x,z], i) => {
+  const [endX,endZ] = vertices[(i + 1) % vertices.length];
+  const length = Math.abs(endX - x) + Math.abs(endZ - z);
+  return {x,z,length,dx:(endX-x)/length,dz:(endZ-z)/length};
+});
+const roadWidth = 3.15;
+const cornerWindow = 7;
+const spacing = 1.85;
+const startSpeed = 8;
+// Use the reference build's default speed ratio in the web course's own units.
+const maxSpeed = startSpeed * (210 / 100);
+const obstacles = course.map(({length}, i) => {
+  const items = [{at:12,lane:(i % 3)-1,kind:i % 3 === 0 ? 'block' : i % 3 === 1 ? 'beam' : 'bar'}];
+  for (let at = 25; at < length - 10; at += 13) {
+    items.push({at,lane:((i + items.length) % 3)-1,kind:['beam','block','bar'][items.length % 3]});
+  }
+  return items;
+});
+// Lock each segment's hazard layout at entry so obstacles never appear mid-run.
+for(const [index,items] of obstacles.entries()){
+  const rows=items.slice();
+  rows.forEach((item,j)=>{
+    const order=index+j;
+    const threshold=[160,400,750,1100][order%4];
+    items.push({at:item.at,lane:item.lane===0?(order%2?1:-1):0,
+      kind:order%2?'bar':'beam',threshold});
+  });
+}
+const coinCount=document.querySelector('#coins');
+const points=document.querySelector('#points');
+const trails=course.map((segment,index)=>{
+  const trail=[];
+  let lane=index===0?0:(index+1)%3-1;
+  for(let at=4;at<segment.length-3;at+=2){
+    const hazard=obstacles[index].find(item=>Math.abs(item.at-at)<3);
+    if(hazard && hazard.lane===lane) lane=lane===0?1:0;
+    if(!hazard && at%16===0 && at<segment.length-8) lane=lane===0?1:0;
+    if((at-6)%39!==0) trail.push({at,lane});
+  }
+  return trail;
+});
+function scoreRun() {
+  return Math.floor(run.distance)+25*run.coins;
+}
+</script>
+<script src="powers.js"></script>
+<script src="goals.js"></script>
+<script src="profiles.js"></script>
+<script src="shop.js"></script>
+<script src="leaderboard.js"></script>
+<script>
+const sounds=gameAudio();
+let mode = 'ready';
+let run;
+let width, height, scale;
+let lastTime = 0;
+const steering = new Set();
+function heading(segment) {
+  return Math.atan2(segment.dz,segment.dx);
+}
+function reset() {
+  run = {pickups:0,powers:{magnet:0,shield:0,boost:0},pickupIndex:0,shatter:0,entryDistance:0,caught:0,phase:0,coins:0,coinIndex:0,elapsed:0,beastLane:-1.18,lean:0,index:0,at:0,lane:0,offset:0,action:'',actionTime:0,turn:false,distance:0,corners:0,cameraHeading:heading(course[0])};
+}
+function nextDirection() {
+  const a = course[run.index];
+  const b = course[(run.index + 1) % course.length];
+  return a.dz*b.dx - a.dx*b.dz > 0 ? 'right' : 'left';
+}
+function begin() {
+  if(mode==='catching') return;
+  sounds.stop();
+  if (mode !== 'paused') {
+    reset();
+    run.name=activePlayer.name;
+  }
+  mode = 'playing';
+  sounds.start().catch(error=>console.warn('Sound unavailable',error));
+  overlay.hidden = true;
+  start.blur();
+}
+function show(nextMode, heading, detail, button) {
+  sounds.stop();
+  mode = nextMode;
+  nameLabel.hidden = mode==='paused';
+  steering.clear();
+  title.textContent = heading;
+  message.textContent = detail;
+
+  start.textContent = button;
+  overlay.hidden = false;
+  cue.hidden = true;
+  start.focus();
+}
+function end(reason) {
+  if(mode!=='playing') return;
+  recordFinish();
+  mode='catching';
+  run.reason=reason;
+  steering.clear();
+  sounds.stop();
+  sounds.play('catch',.9);
+}
+function updateCatch(dt) {
+  const before=run.caught;
+  run.caught+=dt;
+  run.actionTime=Math.max(0,run.actionTime-dt*2);
+  if(before<.52 && run.caught>=.52) sounds.play('step',1,.6);
+  if(run.caught<1.85) return;
+  show('ended','Caught!',run.reason + (run.rank?' Rank #'+run.rank+' · ':' ') + scoreRun() + ' points · ' + run.coins + ' coins · ' + Math.floor(run.distance) + ' m','Run again');
+}
+function command(key) {
+  if (key === 'pause' && mode === 'playing') {
+    show('paused','Paused','Your run is ready to resume.','Resume');
+    return;
+  }
+  if (key === 'pause' && mode === 'paused') {
+    begin();
+    return;
+  }
+  if (mode !== 'playing') return;
+  if (key === 'left' || key === 'right') {
+    if (course[run.index].length - run.at <= cornerWindow) {
+      if (key === nextDirection()) run.turn = true;
+    } else {
+      run.lane = Math.max(-1, Math.min(1,Math.round(run.lane) + (key === 'right' ? 1 : -1)));
+    }
+  } else if (!run.actionTime) {
+    run.action = key;
+    if(key==='jump') sounds.play('jump',.72);
+    run.actionTime = key === 'jump' ? .72 : .65;
+  }
+}
+function jumpHeight() {
+  return run.action === 'jump' ? Math.sin(Math.PI * run.actionTime / .72) * 1.53 : 0;
+}
+function update(dt) {
+  if(mode!=='playing') return;
+  const meters=Math.floor(run.distance);
+  const coins=run.coins,turns=run.corners,items=run.pickups;
+  advanceRun(dt);
+  const delta=Math.floor(run.distance)-meters;
+  if(delta || coins!==run.coins || turns!==run.corners || items!==run.pickups){
+    bankRun({meters:delta,coins:run.coins-coins,turns:run.corners-turns,pickups:run.pickups-items,
+      laps:Number(turns!==run.corners && run.index===0)});
+  }
+}
+function advanceRun(dt) {
+  const segment = course[run.index];
+  const oldAt = run.at;
+  const speed=Math.min(maxSpeed,startSpeed+run.distance*.007);
+  const step=speed*(run.powers.boost>0?1.35:1)*dt;
+  run.at += step;
+  run.distance += step;
+  run.actionTime = Math.max(0,run.actionTime - dt);
+  const steer = Number(steering.has('KeyD')) - Number(steering.has('KeyA'));
+  run.lane = Math.max(-1,Math.min(1,run.lane + steer * dt * 2.75));
+  run.elapsed+=dt;
+  const oldPhase=run.phase;
+  run.phase+=dt*(12.3+(speed-startSpeed)*.52)*(run.powers.boost>0?1.2:1);
+  if(run.action==='jump' && !run.actionTime){
+    sounds.play('step',.85,.82);
+    run.action='';
+  } else if(!run.actionTime && Math.floor(oldPhase/Math.PI)!==Math.floor(run.phase/Math.PI)){
+    sounds.play('step',.44,.94+Math.random()*.13);
+  }
+  run.offset+=(run.lane*spacing-run.offset)*(1-Math.exp(-13*dt));
+  run.lean+=((run.lane*spacing-run.offset)*.38-run.lean)*(1-Math.exp(-16*dt));
+  const pursuit=Math.max(-2.12,Math.min(1.22,run.offset-1.12+.23*Math.sin(run.elapsed*2)));
+  run.beastLane+=(pursuit-run.beastLane)*(1-Math.exp(-4*dt));
+  tickPowers(dt);
+  const trail=trails[run.index];
+  while(run.coinIndex<trail.length && run.at>=trail[run.coinIndex].at){
+    const coin=trail[run.coinIndex++];
+    if(run.powers.magnet>0 || (Math.abs(run.offset-coin.lane*spacing)<.83 && jumpHeight()<1.1)){
+      run.coins++;
+      sounds.play('coin',.56,1+.035*(run.coins%4));
+    }
+  }
+  for (const item of obstacles[run.index]) {
+    if(item.threshold>run.entryDistance) continue;
+    if (oldAt < item.at && run.at >= item.at && Math.abs(run.offset - item.lane * spacing) < .8) {
+      const cleared = (item.kind === 'beam' && jumpHeight() > .45) ||
+        (item.kind === 'bar' && run.action === 'slide' && run.actionTime > 0);
+      if(!cleared && run.powers.shield>0){
+        run.powers.shield=0;
+        run.shatter=.35;
+        sounds.play('shatter',.8);
+        break;
+      }
+      if (!cleared) {
+        end({block:'You hit a block.',beam:'You hit a low beam.',bar:'You hit an overhead bar.'}[item.kind]);
+        return;
+      }
+    }
+  }
+  if (run.at >= segment.length) {
+    if (!run.turn) {
+      end('You missed the ' + nextDirection() + ' turn.');
+      return;
+    }
+    run.at -= segment.length;
+    run.index = (run.index + 1) % course.length;
+    run.corners++;
+    run.coinIndex=0;
+    run.pickupIndex=0;
+    run.entryDistance=run.distance-run.at;
+    run.turn = false;
+    run.lane = 0;
+    run.offset = 0;
+  }
+  const current=course[run.index];
+  const ahead=course[(run.index+1)%course.length];
+  const preview=run.turn?Math.max(0,1-(current.length-run.at)/5):0;
+  const bend=Math.atan2(current.dx*ahead.dz-current.dz*ahead.dx,current.dx*ahead.dx+current.dz*ahead.dz);
+  const angle=heading(current)+bend*.55*preview*preview-run.cameraHeading;
+  run.cameraHeading+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-8*dt));
+}
+const context=canvas.getContext('webgl2',{antialias:true,alpha:true});
+const view=context ? createWorld(THREE,canvas,context) : createFallback(canvas);
+function resize() {
+  width=canvas.clientWidth;
+  height=canvas.clientHeight;
+  view.resize(width,height,devicePixelRatio || 1);
+}
+function frame(time) {
+  const dt = Math.max(0,Math.min((time-lastTime)/1000,.05));
+  lastTime = time;
+  if (mode === 'playing') update(dt);
+  else if(mode==='catching') updateCatch(dt);
+  view.render(time);
+  updateMeters();
+  const distance = course[run.index].length-run.at;
+  cue.hidden = mode !== 'playing' || distance > cornerWindow;
+  if (!cue.hidden) {
+    const direction = nextDirection();
+    const label = direction === 'left' ? '← Turn left' : 'Turn right →';
+    cue.textContent = run.turn ? label + ' ✓' : label;
+  }
+  if(coinCount.textContent!==String(run.coins)){
+    coinCount.textContent=run.coins;
+    coinCount.parentElement.classList.remove('collect');
+    if(run.coins) {
+      void coinCount.offsetWidth;
+      coinCount.parentElement.classList.add('collect');
+    }
+  }
+  if(points.textContent!==String(scoreRun())) points.textContent=scoreRun();
+  const score = '<b>' + Math.floor(run.distance) + ' m</b><br>Lap ' + (Math.floor(run.corners/course.length)+1) +
+    ' · Turn ' + (run.index+1) + '/' + course.length;
+  if (stats.dataset.score!==score) {
+    stats.dataset.score=score;
+    stats.innerHTML=score;
+  }
+  requestAnimationFrame(frame);
+}
+const keys = {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'slide',Escape:'pause'};
+window.addEventListener('keydown', event => {
+  if(shop.open || goalsDialog.open || leaderboard.open || profilesDialog.open) return;
+  if(event.target.closest?.("nav,#nameLabel") && (event.key==='Enter' || event.code==='Space')) return;
+  if ((event.key === 'Enter' || event.code === 'Space') && mode !== 'playing' && !event.repeat) {
+    event.preventDefault();
+    begin();
+    return;
+  }
+  if (mode === 'playing' && (event.code === 'KeyA' || event.code === 'KeyD')) {
+    steering.add(event.code);
+    event.preventDefault();
+    return;
+  }
+  const key = keys[event.key];
+  if (!key) return;
+  event.preventDefault();
+  if (!event.repeat) command(key);
+});
+window.addEventListener('keyup', event => steering.delete(event.code));
+window.addEventListener('blur', () => steering.clear());
+let touch = null;
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || mode !== 'playing') return;
+  canvas.setPointerCapture(event.pointerId);
+  touch = {id:event.pointerId,x:event.clientX,y:event.clientY};
+});
+canvas.addEventListener('pointerup', event => {
+  if (!touch || event.pointerId !== touch.id) return;
+  const dx = event.clientX-touch.x;
+  const dy = event.clientY-touch.y;
+  touch = null;
+  if (Math.max(Math.abs(dx),Math.abs(dy)) < 18) return;
+  command(Math.abs(dx)>Math.abs(dy) ? (dx<0?'left':'right') : (dy<0?'jump':'slide'));
+});
+canvas.addEventListener('pointercancel', () => {touch = null;});
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'playing') command('pause');
+  if(document.hidden) sounds.stop();
+});
+start.addEventListener('click',begin);
+reset();
+resize();
+requestAnimationFrame(frame);
+</script>
+</html>

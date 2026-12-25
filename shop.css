@@ -1,0 +1,73 @@
+#menuActions{position:absolute;bottom:10%;display:flex;gap:12px}
+#menuActions #start{position:static;min-width:0}
+#closeProfiles,#openBoard,#closeBoard,#openGoals,#closeGoals,#openShop,#closeShop{background:#10312c;color:#ffe3a0;border:1px solid #dcad5b;text-transform:uppercase;letter-spacing:.09em}
+#account{position:absolute;top:3%;border:1px solid #ffde9466;border-radius:7px;background:#062723e8;color:#ffe3a0;padding:7px 16px;font-weight:700;font-variant-numeric:tabular-nums}
+#profiles,#shop,#goals,#leaderboard{width:min(510px,95vw);max-height:94dvh;touch-action:pan-y;overflow:auto;padding:clamp(14px,3vw,26px);color:#fff3d1;border:1px solid #bd995e;border-radius:16px;background:linear-gradient(150deg,#163d39,#081f22);box-shadow:0 20px 80px #061812aa}
+#profiles::backdrop,#shop::backdrop,#goals::backdrop,#leaderboard::backdrop{background:#061916b8;backdrop-filter:blur(6px)}
+.shopTop,.upgradeRow{display:flex;align-items:center;gap:12px}
+.shopTop h2{margin:0 auto 0 0;font:700 32px Georgia,serif}
+#shopBalance,#goalBalance{color:#ffd272;font-weight:750}
+#shop h3,#goals h3{margin:20px 0 9px;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:#d5e6da}
+#characters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.runnerCard{display:grid;align-content:end;gap:8px;padding:8px;text-align:center;border-radius:9px;border:1px solid #ffffff22;background:linear-gradient(165deg,color-mix(in srgb,var(--shirt) 55%,#123332),#0b2325)}
+.runnerCard.selected{border-color:#ffcc76}
+.runnerCard img{width:100%;height:clamp(80px,18vh,149px);object-fit:contain}
+#shop button{padding:9px 7px;font-size:13px}
+#shop button:disabled{cursor:default;background:#ffffff10;color:#ced8d4}
+#shop .selected button{color:#ffdc98}
+.upgradeRow{padding:10px 0;border-bottom:1px solid #ffffff17}
+.upgradeRow b{color:var(--accent);min-width:65px}
+.upgradeRow span{font-size:14px;color:#daebe4}
+.upgradeRow button{margin-left:auto;min-width:86px}
+#shopStatus{display:block;min-height:21px;color:#a2e8ce;margin-top:10px;text-align:center;font-size:14px}
+#saveNotice{position:absolute;z-index:4;bottom:5%;background:#562719;padding:6px}
+@media(max-width:420px){#shop button,.upgradeRow span{font-size:12px}.upgradeRow{gap:5px}.runnerCard{padding:5px}#menuActions #start{padding:12px 16px}#shop .runnerCard button{padding:9px 1px}}
+@media(max-height:520px){#account{top:6px;left:6px;font-size:12px}#menuActions{bottom:14%}}
+#rewardToast{position:absolute;top:15%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#14372fed;color:#ffda76;border:1px solid #dbaf5a;border-radius:18px;padding:7px 14px;z-index:3;pointer-events:none}
+#goals p{margin:8px 0;color:#d3e7dc;font-size:14px}
+#goals h3{color:#ffe09b;margin-bottom:5px}
+#goals small{font-size:12px;color:#c1d3c9}
+.goalRow{display:flex;align-items:center;gap:18px;padding:9px 0;border-bottom:1px solid #ffffff18}
+.goalRow div{flex:1;display:grid;gap:3px;font-size:14px}
+.goalRow strong{font-size:13px;color:#ffce78}
+.goalRow.paid strong{color:#83eaca}
+.goalRow progress{width:100%;height:6px;accent-color:#ffc960}
+.paid progress{accent-color:#61e5b7}
+#spend{width:100%;margin-top:16px}
+#closeGoals{padding:9px;font-size:13px}
+@media(max-width:520px){#menuActions{gap:6px}#menuActions button,#menuActions #start{font-size:12px;padding:12px 10px;letter-spacing:.04em}#rewardToast{top:35%}}
+
+@media(max-height:900px){#goals{padding:16px}#goals .goalRow{padding:6px 0}#goals h3{margin-top:13px}}
+#menuActions{display:grid;grid-template-columns:1fr auto;width:min(440px,94vw);bottom:8%;gap:10px}
+#nameLabel{padding:7px 12px;background:#092629ed;border:1px solid #d4b472;border-radius:6px;align-items:center;gap:10px;font-size:13px;color:#f9da93;font-weight:700;min-width:0}
+#nameLabel:not([hidden]){display:flex}
+#nameLabel[hidden]+#start{grid-column:1/-1}
+#playerName{width:100%;min-width:0;font:600 16px system-ui;color:white;border:0;background:transparent;padding:4px}
+#playerName::placeholder{color:#b7c8c3}
+#menuActions nav{grid-column:1/-1;display:flex;gap:8px}
+#menuActions nav button{flex:auto;font-size:12px;padding:10px 6px}
+#leaderboard{width:min(580px,96vw);font-variant-numeric:tabular-nums}
+#leaderboard p{color:#b8d6cc;font-size:14px;margin:10px 0 16px}
+#closeBoard{padding:8px 12px;font-size:12px}
+#leaderboard table{border-collapse:collapse;width:100%;font-size:15px;text-align:right}
+#leaderboard th{color:#d2e2db;font-size:12px}
+#leaderboard :is(td,th){padding:11px 4px;border-bottom:1px solid #ffffff20}
+#leaderboard :is(td,th):nth-child(2){text-align:left;padding-left:10px;overflow-wrap:anywhere}
+#leaderboard td:nth-child(3){font-weight:bold;color:#ffd476}
+#leaderboard tbody tr:first-child{background:#d8a74c1c;color:#ffdd88}
+#leaderboard #emptyBoard{text-align:center;padding-top:20px}
+@media(max-width:520px){#leaderboard{padding:12px}#leaderboard h2{font-size:25px}#leaderboard table{font-size:13px}#menuActions nav button{font-size:11px;letter-spacing:.04em}}
+@media(max-height:540px){#menuActions{bottom:12%;gap:5px}#menuActions nav button{padding:6px}#nameLabel{padding:3px 8px}}
+#profileName{color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:right}
+#profiles p,#profileForm label{font-size:14px;color:#cae2d8}
+#players{max-height:40dvh;overflow:auto}
+#players div,#profileForm:not([hidden]){display:flex;gap:8px;margin-top:8px}
+#players button{background:#ffffff0c;color:#ffe1a3;border:1px solid #ffffff24;padding:11px}
+#players button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
+#players button:disabled{background:#28544a;border-color:#dab573;cursor:default}
+#players button:disabled:before{content:'✓ ';color:#ffce72}
+#players button:not(:disabled):hover{background:#386059}
+#profileForm{margin-top:18px;flex-wrap:wrap}
+#profileForm label{width:100%}
+#profiles input{flex:1;padding:10px;background:#051e20;border:1px solid #53736a;border-radius:6px;touch-action:auto;user-select:text}
+#profiles #profileError{color:#ffc188;margin-bottom:0}
